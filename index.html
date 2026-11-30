@@ -1,1 +1,128 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MY LIVE OVERLAY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100d1c;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#211638;border-bottom:1px solid #49316b}
+h1{color:#c69aff;margin:0}
+main{padding:18px;max-width:650px;margin:auto}
+.card{background:#211a32;padding:18px;border-radius:15px;margin:15px 0}
+input,select,button{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:0;font-size:15px}
+input,select{background:#34294a;color:white}
+button{background:#974cff;color:white;font-weight:bold}
+button:active{opacity:.7}
+.stat{display:flex;gap:10px}
+.stat div{flex:1;background:#35244f;padding:16px;border-radius:12px;text-align:center}
+.stat b{font-size:24px;color:#d5a7ff}
+#events{line-height:2}
+.small{color:#b8a9c9;font-size:13px}
+#overlay{display:none;position:fixed;inset:0;padding:20px;background:transparent;pointer-events:none}
+#overlay .panel{background:#171027dd;border:2px solid #bd79ff;border-radius:16px;padding:15px;max-width:340px}
+#overlay h2{color:#d9aaff;margin-top:0}
+#overlay p{margin:9px 0;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>MY LIVE OVERLAY</h1>
+<div class="small">PERSONAL TIKTOK LIVE SYSTEM</div>
+</header>
+<main id="dashboard">
+<div class="card">
+<h2>Dashboard</h2>
+<p class="small">Your personal LIVE settings</p>
+<label>TikTok Username</label>
+<input id="username" placeholder="@yourusername">
+<label>Overlay Theme</label>
+<select id="theme">
+<option value="#974cff">Purple Neon</option>
+<option value="#e83e85">Pink Neon</option>
+<option value="#168edc">Blue Neon</option>
+<option value="#20a879">Green Neon</option>
+</select>
+<button onclick="saveSettings()">Save Settings</button>
+<button onclick="makeLink()">Get My Overlay Link</button>
+<input id="myLink" readonly placeholder="Your overlay link">
+<button onclick="copyLink()">Copy Overlay Link</button>
+</div>
+<div class="card">
+<h2>LIVE Statistics</h2>
+<div class="stat">
+<div><b id="likes">0</b><br>Likes</div>
+<div><b id="gifts">0</b><br>Gifts</div>
+<div><b id="comments">0</b><br>Comments</div>
+</div>
+</div>
+<div class="card">
+<h2>Test Events</h2>
+<button onclick="testEvent('like')">❤️ Test Like</button>
+<button onclick="testEvent('gift')">🎁 Test Gift</button>
+<button onclick="testEvent('comment')">💬 Test Comment</button>
+<div id="events"></div>
+</div>
+<p class="small">MY LIVE OVERLAY • Version 1.0</p>
+</main>
+<div id="overlay">
+<div class="panel">
+<h2>MY LIVE OVERLAY</h2>
+<p>❤️ Likes: <span id="olikes">0</span></p>
+<p>🎁 Gifts: <span id="ogifts">0</span></p>
+<p>💬 Comments: <span id="ocomments">0</span></p>
+<div id="oevents"></div>
+</div>
+</div>
+<script>
+let stats={like:0,gift:0,comment:0};
+const params=new URLSearchParams(location.search);
+const isOverlay=params.get('view')==='overlay';
+function loadSettings(){
+let u=localStorage.getItem('username')||'';
+let t=localStorage.getItem('theme')||'#974cff';
+document.getElementById('username').value=u;
+document.getElementById('theme').value=t;
+}
+function saveSettings(){
+localStorage.setItem('username',document.getElementById('username').value);
+localStorage.setItem('theme',document.getElementById('theme').value);
+alert('Settings saved!');
+}
+function makeLink(){
+let u=document.getElementById('username').value.trim();
+if(!u){alert('Enter your TikTok username first');return;}
+saveSettings();
+let link=location.origin+location.pathname+'?view=overlay&user='+encodeURIComponent(u);
+document.getElementById('myLink').value=link;
+}
+function copyLink(){
+let v=document.getElementById('myLink').value;
+if(!v){makeLink();v=document.getElementById('myLink').value;}
+if(v)navigator.clipboard.writeText(v).then(()=>alert('Link copied!')).catch(()=>alert('Please copy the link manually'));
+}
+function testEvent(type){
+stats[type]++;
+document.getElementById('likes').textContent=stats.like;
+document.getElementById('gifts').textContent=stats.gift;
+document.getElementById('comments').textContent=stats.comment;
+document.getElementById('olikes').textContent=stats.like;
+document.getElementById('ogifts').textContent=stats.gift;
+document.getElementById('ocomments').textContent=stats.comment;
+let names={like:'❤️ New Like',gift:'🎁 New Gift',comment:'💬 New Comment'};
+let e=document.createElement('div');
+e.textContent=names[type];
+document.getElementById('events').prepend(e);
+document.getElementById('oevents').prepend(e.cloneNode(true));
+}
+if(isOverlay){
+document.getElementById('dashboard').style.display='none';
+document.getElementById('overlay').style.display='block';
+document.getElementById('overlay').style.borderColor=localStorage.getItem('theme')||'#974cff';
+}else{loadSettings();}
+</script>
+</body>
+</html>
+
